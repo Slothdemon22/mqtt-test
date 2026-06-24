@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # Container Unit 1: Message Broker Engine
+  mqtt_broker:
+    image: eclipse-mosquitto:latest
+    container_name: awan_mqtt_broker
+    restart: always
+    ports:
+      # FIX: Forces Mosquitto to accept connections from your phone over WiFi
+      - "0.0.0.0:1883:1883"
+    volumes:
+      - mosquitto_data:/mosquitto/data
+    # Permits immediate, frictionless device authorization out of the box
+    command: mosquitto -c /mosquitto-no-auth.conf
+
+  # Container Unit 2: Storage Architecture
+  iot_database:
+    image: postgres:16-alpine
+    container_name: awan_postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: awan_admin
+      POSTGRES_PASSWORD: YourSuperSecureCloudPassword123!
+      POSTGRES_DB: awan_iot_platform
+    ports:
+      # Optional FIX: Allows you to connect to the DB from another PC on the same WiFi if needed
+      - "0.0.0.0:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # Container Unit 3: Ingestion Stream Pipeline
+  backend_app:
+    build: .
+    container_name: awan_backend_listener
+    restart: always
+    depends_on:
+      - iot_database
+      - mqtt_broker
+    environment:
+      DB_HOST: iot_database
+      MQTT_HOST: mqtt://mqtt_broker:1883
+
+volumes:
+  postgres_data:
+  mosquitto_data:

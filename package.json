@@ -1,0 +1,16 @@
+{
+  "name": "mqtt-project",
+  "version": "1.0.0",
+  "main": "backend.js",
+  "scripts": {
+    "start": "node backend.js"
+  },
+  "keywords": [],
+  "author": "Basil",
+  "license": "ISC",
+  "description": "IoT Ingestion Pipeline",
+  "dependencies": {
+    "mqtt": "^5.15.1",
+    "pg": "^8.22.0"
+  }
+}
